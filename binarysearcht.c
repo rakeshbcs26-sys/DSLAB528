@@ -1,66 +1,97 @@
 #include <stdio.h>
+#include <stdlib.h>
 
-#define MAX 100
+struct node {
+    int data;
+    struct node *left;
+    struct node *right;
+};
 
-int graph[MAX][MAX];
-int visited[MAX];
-int n;
+typedef struct node Node;
 
-void BFS(int start) {
-    int queue[MAX];
-    int front = 0, rear = 0;
-    int i, current;
-
-    for (i = 0; i < n; i++) {
-        visited[i] = 0;
+Node *createNode(int value) {
+    Node *newNode = (Node *)malloc(sizeof(Node));
+    if (newNode == NULL) {
+        printf("Memory allocation failed!\n");
+        exit(1);
     }
+    newNode->data = value;
+    newNode->left = NULL;
+    newNode->right = NULL;
+    return newNode;
+}
 
-    visited[start] = 1;
-    queue[rear++] = start;
+Node *insert(Node *root, int value) {
+    if (root == NULL)
+        return createNode(value);
+    if (value < root->data)
+        root->left = insert(root->left, value);
+    else if (value > root->data)
+        root->right = insert(root->right, value);
+    /* Duplicate value: ignored */
+    return root;
+}
 
-    printf("BFS Traversal: ");
-
-    while (front < rear) {
-        current = queue[front++];
-        printf("%d ", current);
-
-        for (i = 0; i < n; i++) {
-            if (graph[current][i] == 1 && visited[i] == 0) {
-                visited[i] = 1;
-                queue[rear++] = i;
-            }
-        }
+void inorder(Node *root) {
+    if (root != NULL) {
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
     }
+}
+
+void preorder(Node *root) {
+    if (root != NULL) {
+        printf("%d ", root->data);
+        preorder(root->left);
+        preorder(root->right);
+    }
+}
+
+void postorder(Node *root) {
+    if (root != NULL) {
+        postorder(root->left);
+        postorder(root->right);
+        printf("%d ", root->data);
+    }
+}
+
+void display(Node *root) {
+    if (root == NULL) {
+        printf("Tree is empty.\n");
+        return;
+    }
+    printf("Elements in the BST: ");
+    inorder(root);
     printf("\n");
 }
 
 int main(void) {
-    int i, j, start;
+    Node *root = NULL;
+    int n, value, i;
 
-    printf("Enter number of vertices: ");
+    printf("Enter number of elements: ");
     scanf("%d", &n);
 
-    if (n <= 0 || n > MAX) {
-        printf("Invalid number of vertices.\n");
+    if (n <= 0) {
+        printf("Number of elements must be positive.\n");
         return 0;
     }
 
-    printf("Enter adjacency matrix:\n");
+    printf("Enter the elements:\n");
     for (i = 0; i < n; i++) {
-        for (j = 0; j < n; j++) {
-            scanf("%d", &graph[i][j]);
-        }
+        scanf("%d", &value);
+        root = insert(root, value);
     }
 
-    printf("Enter starting vertex (0 to %d): ", n - 1);
-    scanf("%d", &start);
+    printf("\nInorder Traversal: ");
+    inorder(root);
+    printf("\nPreorder Traversal: ");
+    preorder(root);
+    printf("\nPostorder Traversal: ");
+    postorder(root);
+    printf("\n");
 
-    if (start < 0 || start >= n) {
-        printf("Invalid starting vertex.\n");
-        return 0;
-    }
-
-    BFS(start);
-
+    display(root);
     return 0;
 }
